@@ -192,19 +192,3 @@ It is useful for:
 
 ---
 
-# ⚠️ Disclaimer
-
-This project is for **educational and ethical security research purposes only**.
-
-Do **NOT** use this tool against systems without proper authorization.
-
-Unauthorized password cracking is illegal.
-
----
-
-# 👨‍💻 Author
-
-**Toms Johnson**
-
-Cybersecurity Enthusiast  
-Future Penetration Tester
