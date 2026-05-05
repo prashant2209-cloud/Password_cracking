@@ -1,5 +1,20 @@
+# Python
 __pycache__/
 *.py[cod]
 *$py.class
-temp_wordlist.txt
+venv/
+.env
+
+# Database
+*.db
+*.sqlite3
+
+# OS
 .DS_Store
+
+# IDE
+.vscode/
+.idea/
+
+# Temp
+temp_wordlist.txt
