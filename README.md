@@ -1,210 +1,102 @@
 # 🔑 Password Cracking Playground
 
-## 📌 Overview
+A **cybersecurity educational platform** designed to demonstrate how password hashing works, why certain algorithms are insecure, and how attackers attempt to crack weak passwords. 
 
-Password Cracking Playground is a cybersecurity learning project that demonstrates how weak passwords can be cracked using different password attack techniques.
+This is a production-ready application featuring a modern dark-themed SPA frontend and a highly modular FastAPI backend with a SQLite database.
 
-This project is designed for **educational purposes** to help cybersecurity students and developers understand:
-
-- How password cracking works
-- Why strong password policies are important
-- How attackers exploit weak password practices
-
-The playground simulates common password cracking techniques in a **safe learning environment**.
+> **⚠️ Disclaimer:** This project is designed strictly for **educational purposes** to help students and developers understand password security. It is intentionally constrained to prevent real-world misuse (e.g., brute force is capped at 4 characters).
 
 ---
 
-# 🎯 Objectives
+## 🌟 Features
 
-This project helps demonstrate:
+### 🔐 Hash Lab
+- Generate hashes using insecure (MD5, SHA-1, SHA-256) and secure (bcrypt, Argon2) algorithms.
+- **Password Strength Meter:** Calculates entropy and estimates time to crack.
+- **Security Banners:** Warns users when an insecure algorithm is selected.
 
-- Weak password vulnerabilities
-- Password cracking techniques
-- Importance of strong passwords
-- Password hashing concepts
-- Defensive security practices
+### 💥 Crack Lab
+- **Dictionary Attack:** Uses a provided wordlist.
+- **Brute Force:** Exhaustive character search (configurable charset, capped at 4 chars for safety).
+- **Hybrid Attack:** Combines wordlist items with common numerical/symbol suffixes.
+- **Mask Attack:** Pattern-based cracking (e.g., `?u?l?l?d?d`).
+- **Live Terminal & Progress:** Real-time feedback with attempts/sec counter.
 
----
-
-# 🔍 Password Cracking Techniques Demonstrated
-
-## 1️⃣ Dictionary Attack
-
-Uses a predefined list of common passwords to guess the correct password.
-
-Example wordlist:
-
-```
-password
-123456
-admin
-qwerty
-letmein
-```
-
-The attacker tries each password until the correct one is found.
+### 📊 Analytics & Education
+- **Speed Comparison:** Chart.js graphs comparing Python CPU speeds vs. Hashcat GPU speeds.
+- **Security Radar:** Visual comparison of algorithm strengths (Collision resistance, Salting, Memory-hard).
+- **Educational Snippets:** Explanations on hashing, collision attacks, and why bcrypt/Argon2 are necessary.
+- **Experiment History:** Save your crack attempts to the database and export as JSON/CSV.
 
 ---
 
-## 2️⃣ Brute Force Attack
-
-Tries **every possible combination** of characters until the password is discovered.
-
-Example:
+## 📂 Project Structure
 
 ```
-a
-aa
-ab
-ac
-...
-```
-
-This method is powerful but **very slow for strong passwords**.
-
----
-
-## 3️⃣ Hybrid Attack
-
-Combines dictionary words with numbers or symbols.
-
-Example:
-
-```
-password123
-admin2024
-welcome@123
-```
-
-This is commonly used by attackers because many users modify simple passwords.
-
----
-
-# 🔐 Password Hashing Concept
-
-Passwords should **never be stored in plain text**.
-
-Instead, they should be stored using **hashing algorithms** such as:
-
-- bcrypt
-- SHA-256
-- Argon2
-
-Example hash:
-
-```
-$2b$10$3Kj2f9s9sJj38sdf8sd8sdf8sd8f9sdf
-```
-
-Hashing protects passwords even if the database is compromised.
-
----
-
-# 🧰 Technologies Used
-
-- Python / Node.js (depending on your implementation)
-- Wordlists
-- Hashing libraries
-- CLI simulation
-- Security testing concepts
-
----
-
-# 📂 Project Structure
-
-```
-password-cracking-playground
+password-cracking-playground/
+├── backend/
+│   ├── main.py                  # FastAPI entry point
+│   ├── .env                     # Environment variables (JWT secret, DB URL)
+│   ├── requirements.txt         # Python dependencies
+│   └── app/
+│       ├── config.py            # Settings loader
+│       ├── database.py          # SQLAlchemy setup (SQLite)
+│       ├── models/              # ORM Models (User, Experiment, Wordlist)
+│       ├── schemas/             # Pydantic validation schemas
+│       ├── routers/             # API Endpoints (auth, hash, crack, history)
+│       └── services/            # Core logic (hashing engines, crack engines)
 │
-├── wordlists/
-│   └── common-passwords.txt
-│
-├── scripts/
-│   ├── brute_force.py
-│   ├── dictionary_attack.py
-│   └── hybrid_attack.py
-│
-├── hashes/
-│   └── sample_hashes.txt
-│
-└── README.md
+└── frontend/
+    ├── index.html               # Single Page Application UI
+    └── assets/
+        ├── css/main.css         # Dark cyberpunk design system
+        └── js/                  # Modular frontend logic (api, auth, cracker, etc.)
 ```
 
 ---
 
-# ⚙️ Installation
+## 🚀 Quick Start (Local Setup)
 
-Clone the repository:
+### 1. Start the Backend
+You will need Python 3.9+.
 
-```
-git clone https://github.com/YOUR_USERNAME/password-cracking-playground.git
-```
-
-Go to the project folder:
-
-```
-cd password-cracking-playground
-```
-
-Install dependencies (if required):
-
-```
+```bash
+cd backend
+python -m venv venv
+source venv/bin/activate  # On Windows use: venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
----
+Set up your environment variables by editing `backend/.env` if needed (the defaults use SQLite).
 
-# ▶️ Example Usage
-
-Run dictionary attack:
-
+Run the server:
+```bash
+uvicorn main:app --reload --host 0.0.0.0 --port 8000
 ```
-python dictionary_attack.py
-```
+*The API is now running at http://localhost:8000. Swagger docs at http://localhost:8000/docs.*
 
-Run brute force attack:
+### 2. Start the Frontend
+The frontend is a vanilla HTML/JS/CSS Single Page Application. It doesn't require Node.js or a build step!
 
+You can serve it with any static server. For example, using Python:
+```bash
+cd frontend
+python -m http.server 3000
 ```
-python brute_force.py
-```
-
-Run hybrid attack:
-
-```
-python hybrid_attack.py
-```
+*Now open http://localhost:3000 in your browser.*
 
 ---
 
-# 📚 Educational Purpose
+## 🔒 Security Constraints Built-In
 
-This project is intended to help learners understand:
-
-- Password attack methodologies
-- How attackers crack weak passwords
-- How to defend against password cracking
-
-It is useful for:
-
-- Cybersecurity students
-- Ethical hackers
-- Penetration testers
-- Security researchers
+To ensure this tool remains an educational playground and cannot be used maliciously:
+1. **Brute Force Cap:** The maximum length for brute-force attacks is hardcoded to 4 characters.
+2. **Rate Limiting:** The cracking endpoints are limited using `slowapi` to prevent API abuse.
+3. **Intentional Limitations:** `bcrypt` and `Argon2` are intentionally un-crackable via the tool to demonstrate that slow hashing defends against these exact attacks.
 
 ---
 
-# ⚠️ Disclaimer
+## ☁️ Deployment
 
-This project is for **educational and ethical security research purposes only**.
-
-Do **NOT** use this tool against systems without proper authorization.
-
-Unauthorized password cracking is illegal.
-
----
-
-# 👨‍💻 Author
-
-**Toms Johnson**
-
-Cybersecurity Enthusiast  
-Future Penetration Tester
+- **Backend:** Easily deployable to Render, Railway, or Heroku. Ensure you set the `SECRET_KEY` and `ALLOWED_ORIGINS` environment variables in your hosting provider.
+- **Frontend:** Can be dragged-and-dropped into Netlify, Vercel, or GitHub Pages. Just ensure `API_BASE` in `assets/js/api.js` points to your deployed backend URL instead of localhost.

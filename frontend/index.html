@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Password Cracking Playground</title>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body>
+
+<div id="app">
+    <!-- Navbar -->
+    <nav class="navbar">
+        <a href="#" class="navbar-brand">
+            <span class="brand-icon">🔑</span>
+            <span>Password Cracking Playground</span>
+            <span class="navbar-edu-badge">Educational</span>
+        </a>
+        <div class="navbar-right" id="auth-section">
+            <button class="btn btn-outline btn-sm" id="btn-show-login" onclick="openModal('modal-login')">Sign In</button>
+            <button class="btn btn-primary btn-sm" id="btn-show-signup" onclick="openModal('modal-signup')">Create Account</button>
+            <div id="user-badge">
+                <div class="user-avatar" id="avatar-letter">?</div>
+                <span id="user-name">Guest</span>
+            </div>
+            <button class="btn btn-ghost btn-sm" id="btn-logout" style="display:none;">Logout</button>
+        </div>
+    </nav>
+
+    <!-- Tabs -->
+    <div class="tab-nav">
+        <button class="tab-btn active" data-tab="dashboard">🏠 Dashboard</button>
+        <button class="tab-btn" data-tab="hash">🔐 Hash Lab</button>
+        <button class="tab-btn" data-tab="crack">💥 Crack Lab</button>
+        <button class="tab-btn" data-tab="analytics">📊 Analytics</button>
+        <button class="tab-btn" data-tab="history">📋 History</button>
+        <button class="tab-btn" data-tab="education">📖 Learn</button>
+    </div>
+
+    <!-- Dashboard -->
+    <section class="tab-content active" id="tab-dashboard">
+        <div class="section-header">
+            <h2 class="section-title">Welcome to the Lab</h2>
+            <p class="section-subtitle">Explore password vulnerabilities in a safe, simulated environment.</p>
+        </div>
+        <div class="grid-3">
+            <div class="card stat-card" onclick="switchTab('hash')" style="cursor:pointer">
+                <div class="icon" style="font-size:2rem; margin-bottom:10px">🔐</div>
+                <h3 style="color:var(--cyan)">Hash Lab</h3>
+                <p class="text-sm text-dim">Generate hashes & check password entropy.</p>
+            </div>
+            <div class="card stat-card" onclick="switchTab('crack')" style="cursor:pointer">
+                <div class="icon" style="font-size:2rem; margin-bottom:10px">💥</div>
+                <h3 style="color:var(--red)">Crack Lab</h3>
+                <p class="text-sm text-dim">Simulate Brute Force & Dictionary attacks.</p>
+            </div>
+            <div class="card stat-card" onclick="switchTab('analytics')" style="cursor:pointer">
+                <div class="icon" style="font-size:2rem; margin-bottom:10px">📊</div>
+                <h3 style="color:var(--yellow)">Analytics</h3>
+                <p class="text-sm text-dim">Compare algorithms & GPU cracking speeds.</p>
+            </div>
+        </div>
+        <div class="card mt-3 text-center">
+            <h3>System Status</h3>
+            <p class="mt-1" id="api-status">Checking backend connection...</p>
+        </div>
+    </section>
+
+    <!-- Hash Lab -->
+    <section class="tab-content" id="tab-hash">
+        <div class="grid-2">
+            <div>
+                <div class="card">
+                    <h2 class="card-title">Generate Hash</h2>
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        <input type="text" id="hash-text" class="form-input" placeholder="Enter text to hash">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Algorithm</label>
+                        <select id="hash-algo" class="form-select">
+                            <option value="bcrypt">bcrypt (Recommended)</option>
+                            <option value="argon2">Argon2 (Recommended)</option>
+                            <option value="sha256">SHA-256</option>
+                            <option value="sha512">SHA-512</option>
+                            <option value="sha1">SHA-1 (Insecure)</option>
+                            <option value="md5">MD5 (Insecure)</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="cost-factor-row">
+                        <label class="form-label">Cost Factor (bcrypt rounds) : <span id="cost-display">12</span></label>
+                        <input type="range" id="hash-cost" min="4" max="14" value="12" style="width:100%">
+                        <p class="text-xs text-dim mt-1" id="cost-info">~4,096 iterations</p>
+                    </div>
+                    <button class="btn btn-primary btn-full mt-1" id="btn-hash" onclick="generateHash()">Generate Hash</button>
+                    
+                    <div class="mt-2" id="algo-banner" style="display:none"></div>
+                </div>
+            </div>
+            
+            <div>
+                <div class="card mb-2">
+                    <h2 class="card-title">Result</h2>
+                    <div class="hash-display">
+                        <span id="hash-output">Waiting for input...</span>
+                        <button class="btn btn-ghost btn-sm copy-btn" onclick="copyHash()">Copy</button>
+                    </div>
+                    <p class="text-xs text-dim mt-1">Generation Time: <span id="hash-time" class="text-cyan">0ms</span></p>
+                </div>
+
+                <div class="card">
+                    <h2 class="card-title">Password Strength</h2>
+                    <div class="strength-meter">
+                        <div class="strength-bar">
+                            <div class="strength-seg"></div>
+                            <div class="strength-seg"></div>
+                            <div class="strength-seg"></div>
+                            <div class="strength-seg"></div>
+                            <div class="strength-seg"></div>
+                        </div>
+                        <div style="display:flex; justify-content:space-between">
+                            <span class="strength-label" id="strength-label">Enter password...</span>
+                            <span class="text-xs text-cyan" id="entropy-value">—</span>
+                        </div>
+                    </div>
+                    <p class="text-xs text-dim mt-2">Estimated crack time (MD5 @ 10B H/s): <span id="crack-time-estimate" class="text-red">—</span></p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Crack Lab -->
+    <section class="tab-content" id="tab-crack">
+        <div class="grid-2">
+            <!-- Crack Controls -->
+            <div class="card">
+                <h2 class="card-title">Attack Configuration</h2>
+                
+                <div class="form-group">
+                    <label class="form-label">Target Hash</label>
+                    <input type="text" id="crack-hash" class="form-input" placeholder="Paste hash here">
+                </div>
+                
+                <div class="input-row">
+                    <div class="form-group">
+                        <label class="form-label">Algorithm</label>
+                        <select id="crack-algo" class="form-select">
+                            <option value="md5">MD5</option>
+                            <option value="sha1">SHA-1</option>
+                            <option value="sha256">SHA-256</option>
+                            <option value="sha512">SHA-512</option>
+                            <option value="bcrypt">bcrypt</option>
+                            <option value="argon2">Argon2</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Attack Mode</label>
+                        <select id="attack-type" class="form-select">
+                            <option value="dictionary">Dictionary</option>
+                            <option value="brute_force">Brute Force</option>
+                            <option value="hybrid">Hybrid</option>
+                            <option value="mask">Mask Attack</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Attack Specific Inputs -->
+                <div id="wordlist-section" style="display:none">
+                    <div class="form-group">
+                        <label class="form-label">Wordlist</label>
+                        <textarea id="crack-wordlist" class="form-textarea" placeholder="admin&#10;password&#10;123456"></textarea>
+                        <p class="text-xs text-dim mt-1">One word per line or comma separated.</p>
+                    </div>
+                </div>
+
+                <div id="brute-section" style="display:none">
+                    <div class="form-group">
+                        <label class="form-label">Character Set</label>
+                        <select id="bf-charset" class="form-select">
+                            <option value="lower">Lowercase (a-z)</option>
+                            <option value="upper">Uppercase (A-Z)</option>
+                            <option value="digit">Digits (0-9)</option>
+                            <option value="lower_digit">Lower + Digits</option>
+                            <option value="all">All (Letters+Digits+Symbols)</option>
+                        </select>
+                    </div>
+                    <div class="input-row">
+                        <div class="form-group">
+                            <label class="form-label">Min Length</label>
+                            <input type="number" id="bf-minlen" class="form-input" value="1" min="1" max="4">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Max Length</label>
+                            <input type="number" id="bf-maxlen" class="form-input" value="4" min="1" max="4">
+                        </div>
+                    </div>
+                    <p class="text-xs text-yellow mt-1">Max length restricted to 4 for safety.</p>
+                </div>
+
+                <div id="mask-section" style="display:none">
+                    <div class="form-group">
+                        <label class="form-label">Mask Pattern</label>
+                        <input type="text" id="mask-pattern" class="form-input" placeholder="e.g. ?u?l?l?d?d">
+                        <p class="text-xs text-dim mt-1">Tokens: ?l(lower), ?u(upper), ?d(digit), ?s(symbol)</p>
+                    </div>
+                </div>
+
+                <button class="btn btn-danger btn-full mt-2" id="btn-crack" onclick="runCrack()">⚡ Run Attack</button>
+            </div>
+
+            <!-- Crack Status & Tools -->
+            <div>
+                <!-- Live Progress -->
+                <div class="card mb-2">
+                    <h2 class="card-title">Live Status</h2>
+                    <div class="progress-container">
+                        <div class="progress-label"><span>Progress</span><span id="crack-progress-label">0%</span></div>
+                        <div class="progress-bar"><div class="progress-fill" id="crack-progress-fill"></div></div>
+                    </div>
+                    <div class="stat-grid mt-2">
+                        <div>
+                            <p class="stat-label">Attempts</p>
+                            <p class="stat-value text-cyan" id="live-attempts">0</p>
+                        </div>
+                        <div>
+                            <p class="stat-label">Time Elapsed</p>
+                            <p class="stat-value" id="stat-time">0ms</p>
+                        </div>
+                    </div>
+                    <div id="crack-result" style="display:none" class="mt-2"></div>
+                </div>
+
+                <!-- Terminal Log -->
+                <div class="card">
+                    <div class="terminal" id="crack-terminal">
+                        <span class="terminal-placeholder">System ready. Awaiting instructions...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Analytics -->
+    <section class="tab-content" id="tab-analytics">
+        <div class="grid-2">
+            <div class="card">
+                <h2 class="card-title">Cracking Speed Comparison</h2>
+                <div class="chart-wrap"><canvas id="speed-chart"></canvas></div>
+                <p class="text-xs text-dim mt-2 text-center">Log scale: Difference between Python and Hashcat is massive.</p>
+            </div>
+            <div class="card">
+                <h2 class="card-title">Algorithm Security Radar</h2>
+                <div class="chart-wrap"><canvas id="radar-chart"></canvas></div>
+            </div>
+        </div>
+        <div class="card mt-2">
+            <h2 class="card-title">Length vs Time to Crack</h2>
+            <div class="chart-wrap"><canvas id="strength-chart"></canvas></div>
+        </div>
+    </section>
+
+    <!-- History -->
+    <section class="tab-content" id="tab-history">
+        <div class="card">
+            <div class="section-header" style="display:flex; justify-content:space-between; align-items:center">
+                <h2 class="card-title mb-0">Experiment History</h2>
+                <div>
+                    <button class="btn btn-outline btn-sm" onclick="exportHistory('csv')">CSV Export</button>
+                    <button class="btn btn-outline btn-sm" onclick="exportHistory('json')">JSON Export</button>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Target Hash</th>
+                            <th>Algo</th>
+                            <th>Attack</th>
+                            <th>Result</th>
+                            <th>Attempts</th>
+                            <th>Time</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="history-tbody">
+                        <tr><td colspan="7" class="text-center text-dim" id="history-empty">Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Education -->
+    <section class="tab-content" id="tab-education">
+        <div class="card">
+            <h2 class="card-title">Cybersecurity Concepts</h2>
+            
+            <div class="accordion">
+                <div class="accordion-item">
+                    <button class="accordion-header" id="hdr-1" onclick="toggleAccordion('hdr-1')">
+                        What is Password Hashing? <span class="chevron">▼</span>
+                    </button>
+                    <div class="accordion-body" id="body-1">
+                        <p>Hashing converts a password into a scrambled string of characters of a fixed length. Unlike encryption, hashing is a <strong>one-way function</strong> — you cannot "decrypt" a hash to get the password back.</p>
+                        <p>When you log in, the system hashes your input and compares it to the stored hash.</p>
+                    </div>
+                </div>
+                <div class="accordion-item">
+                    <button class="accordion-header" id="hdr-2" onclick="toggleAccordion('hdr-2')">
+                        Why are MD5 and SHA1 insecure? <span class="chevron">▼</span>
+                    </button>
+                    <div class="accordion-body" id="body-2">
+                        <p>Older algorithms like MD5 and SHA1 were designed for speed, not security. A modern GPU can compute billions of MD5 hashes per second.</p>
+                        <p>They are also vulnerable to <strong>collision attacks</strong> (two different passwords resulting in the same hash).</p>
+                    </div>
+                </div>
+                <div class="accordion-item">
+                    <button class="accordion-header" id="hdr-3" onclick="toggleAccordion('hdr-3')">
+                        Why use bcrypt or Argon2? <span class="chevron">▼</span>
+                    </button>
+                    <div class="accordion-body" id="body-3">
+                        <p>Modern password hashing algorithms are <strong>intentionally slow</strong>. They include a "cost factor" that determines how many iterations the algorithm runs.</p>
+                        <p>By making the hash take 0.5 seconds to compute, we don't bother the user, but we make it computationally infeasible for an attacker to brute-force millions of passwords.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<!-- Modals -->
+<div class="modal-overlay" id="modal-login">
+    <div class="modal">
+        <button class="modal-close" onclick="closeModal('modal-login')">×</button>
+        <h2 class="modal-title">Sign In</h2>
+        <form id="login-form">
+            <div class="form-group">
+                <label class="form-label">Username</label>
+                <input type="text" id="login-username" class="form-input" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Password</label>
+                <input type="password" id="login-password" class="form-input" required>
+            </div>
+            <button type="submit" class="btn btn-primary btn-full mt-2">Sign In</button>
+        </form>
+    </div>
+</div>
+
+<div class="modal-overlay" id="modal-signup">
+    <div class="modal">
+        <button class="modal-close" onclick="closeModal('modal-signup')">×</button>
+        <h2 class="modal-title">Create Account</h2>
+        <form id="signup-form">
+            <div class="form-group">
+                <label class="form-label">Username</label>
+                <input type="text" id="signup-username" class="form-input" required minlength="3">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Email</label>
+                <input type="email" id="signup-email" class="form-input" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Password</label>
+                <input type="password" id="signup-password" class="form-input" required minlength="8">
+                <p class="text-xs text-dim mt-1">Must contain at least 8 characters, one digit, one letter.</p>
+            </div>
+            <button type="submit" class="btn btn-primary btn-full mt-2">Create Account</button>
+        </form>
+    </div>
+</div>
+
+<!-- JS -->
+<script src="assets/js/api.js"></script>
+<script src="assets/js/auth.js"></script>
+<script src="assets/js/hasher.js"></script>
+<script src="assets/js/cracker.js"></script>
+<script src="assets/js/charts.js"></script>
+<script src="assets/js/education.js"></script>
+<script src="assets/js/dashboard.js"></script>
+</body>
+</html>
